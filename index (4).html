@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATHAR أثر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ecdfd5;--paper:#f8f2ec;--ink:#4a3226;--brown:#6b4a38;--line:#cdb8a7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#2a1f19;--paper:#372922;--ink:#f0e4da;--brown:#d9bca6;--line:#6b5446}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tajawal,sans-serif}
+main{max-width:720px;margin:auto;padding:0 18px 40px}
+header{text-align:center;padding:48px 0 28px}
+h1{font:500 clamp(48px,14vw,84px)/1 'Cormorant Garamond',serif;letter-spacing:.08em;margin:0;direction:ltr}
+header b{display:block;font-size:24px;font-weight:400}
+h2{font-size:22px;margin:36px 0 12px;border-bottom:1px solid var(--line)}
+.item{display:grid;grid-template-columns:96px 1fr;gap:14px;background:var(--paper);padding:12px;margin-bottom:12px;border-radius:48px 48px 8px 8px}
+.ph{height:128px;border-radius:48px 48px 4px 4px;background:var(--line) center/cover}
+input,select,textarea,button{font:inherit;color:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);margin-top:6px}
+button,.btn{background:var(--brown);color:var(--bg);border:0;cursor:pointer;font-weight:700}
+.btn{display:block;text-align:center;padding:10px;border-radius:6px;margin-top:8px;text-decoration:none}
+a{color:var(--brown)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.row button{width:auto;padding:2px 12px}
+.hide{display:none}
+:focus-visible{outline:2px solid var(--brown);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>ATHAR</h1><b>أَثَر</b>
+  <p>made to be remembered<br>صنع في الجزائر. الدفع عند الاستلام.</p>
+</header>
+
+<h2>الموديلات</h2>
+<div id="shop"></div>
+
+<h2>سلتك</h2>
+<div id="cart"></div>
+
+<h2>معلومات التوصيل</h2>
+<form name="order" method="POST" data-netlify="true" netlify-honeypot="website">
+  <input type="hidden" name="form-name" value="order">
+  <input type="hidden" name="commande">
+  <input type="hidden" name="total">
+  <p class="hide"><input name="website" tabindex="-1" autocomplete="off"></p>
+  <input name="nom" placeholder="الاسم واللقب" required>
+  <input name="telephone" type="tel" placeholder="رقم الهاتف" pattern="0[0-9]{8,9}" required>
+  <select name="wilaya" required><option value="">اختاري الولاية</option></select>
+  <input name="commune" placeholder="البلدية" required>
+  <select name="livraison"><option>للدار</option><option>لمكتب التوصيل</option></select>
+  <input name="adresse" placeholder="العنوان (ماشي لازم)">
+  <button value="wa">أكدي الطلب في WhatsApp</button>
+  <button value="ig">أكدي الطلب في Instagram</button>
+</form>
+<div id="done" role="status"></div>
+<p style="text-align:center;margin-top:32px">
+  <a href="https://www.instagram.com/atharbyher/">Instagram</a> و <a href="https://www.tiktok.com/@atharbyher">TikTok</a>
+</p>
+</main>
+<script>
+// بدلي هنا: السلع، الأسعار، الألوان، الصور، ورقم الواتساب
+const WHATSAPP = ""; // مثال: 213555000000
+const PRODUCTS = [
+  {name:"الموديل 1", price:0, colors:["أسود","عنابي","بيج"], img:""},
+  {name:"الموديل 2", price:0, colors:["أسود","بني"], img:""},
+  {name:"الموديل 3", price:0, colors:["بيج","أبيض"], img:""}
+];
+const WILAYAS = "أدرار,الشلف,الأغواط,أم البواقي,باتنة,بجاية,بسكرة,بشار,البليدة,البويرة,تمنراست,تبسة,تلمسان,تيارت,تيزي وزو,الجزائر,الجلفة,جيجل,سطيف,سعيدة,سكيكدة,سيدي بلعباس,عنابة,قالمة,قسنطينة,المدية,مستغانم,المسيلة,معسكر,ورقلة,وهران,البيض,إليزي,برج بوعريريج,بومرداس,الطارف,تندوف,تيسمسيلت,الوادي,خنشلة,سوق أهراس,تيبازة,ميلة,عين الدفلى,النعامة,عين تموشنت,غرداية,غليزان,تيميمون,برج باجي مختار,أولاد جلال,بني عباس,عين صالح,عين قزام,تقرت,جانت,المغير,المنيعة,أفلو,بريكة,القنطرة,بئر العاتر,العريشة,قصر الشلالة,عين وسارة,مسعد,قصر البخاري,بوسعادة,الأبيض سيدي الشيخ".split(",");
+
+const form = document.forms.order, cart = [];
+const price = p => p ? p + " دج" : "السعر قريبا";
+WILAYAS.forEach(w => form.wilaya.add(new Option(w)));
+
+PRODUCTS.forEach(p => {
+  const d = document.createElement("div");
+  d.className = "item";
+  d.innerHTML = `<div class="ph"></div><div><strong>${p.name}</strong><br>${price(p.price)}
+    <select aria-label="اللون">${p.colors.map(c => `<option>${c}</option>`).join("")}</select>
+    <button type="button">زيدي للسلة</button></div>`;
+  if (p.img) d.firstChild.style.backgroundImage = `url("${p.img}")`;
+  d.querySelector("button").onclick = () => { cart.push({...p, color:d.querySelector("select").value}); draw(); };
+  shop.append(d);
+});
+
+function draw() {
+  document.getElementById("cart").innerHTML = cart.length
+    ? cart.map((c,i) => `<div class="row"><span>${c.name}، ${c.color}، ${price(c.price)}</span><button type="button" data-i="${i}" aria-label="احذفي">×</button></div>`).join("")
+    : "<p>السلة فارغة، زيدي موديل من فوق.</p>";
+  form.commande.value = cart.map(c => `${c.name} (${c.color})`).join(" + ");
+  form.total.value = cart.reduce((s,c) => s + c.price, 0) + " دج بلا التوصيل";
+}
+document.getElementById("cart").onclick = e => {
+  if (e.target.dataset.i !== undefined) { cart.splice(e.target.dataset.i, 1); draw(); }
+};
+draw();
+
+if (!WHATSAPP) form.querySelector('[value="wa"]').hidden = true;
+form.onsubmit = e => {
+  e.preventDefault();
+  if (!cart.length) { done.textContent = "زيدي موديل للسلة قبل ما تأكدي."; return; }
+  const app = e.submitter?.value || "ig";
+  const f = new FormData(form);
+  const text = `طلب جديد ATHAR\nالسلعة: ${f.get("commande")}\nالسعر: ${f.get("total")}\nالاسم: ${f.get("nom")}\nالهاتف: ${f.get("telephone")}\nالولاية: ${f.get("wilaya")}\nالبلدية: ${f.get("commune")}\nالتوصيل: ${f.get("livraison")}\nالعنوان: ${f.get("adresse")}`;
+  const url = app === "wa" ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}` : "https://ig.me/m/atharbyher";
+  // نسخة للإيمايل عن طريق Netlify
+  fetch("/", {method:"POST", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:new URLSearchParams(f).toString()}).catch(() => {});
+  if (app === "ig") navigator.clipboard?.writeText(text).catch(() => {});
+  done.innerHTML = app === "wa"
+    ? "<p>باقي خطوة: اضغطي «إرسال» في WhatsApp.</p>"
+    : "<p>باقي خطوة: في Instagram الصقي الطلب (اضغطي مطولا ثم Coller) وابعثيه.</p><textarea readonly rows='9'></textarea>";
+  const box = done.querySelector("textarea");
+  if (box) box.value = text;
+  const a = document.createElement("a");
+  a.className = "btn"; a.href = url; a.target = "_blank";
+  a.textContent = app === "wa" ? "افتحي WhatsApp" : "افتحي Instagram";
+  done.append(a);
+  window.open(url, "_blank");
+  done.scrollIntoView({block:"nearest"});
+};
+</script>
+</body>
+</html>
